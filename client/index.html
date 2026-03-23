@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena Fighter - Multiplayer Battle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            min-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .room-code {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.2em;
+        }
+
+        .players-list {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .player-item {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-item.host {
+            background: rgba(102, 126, 234, 0.3);
+            border: 1px solid rgba(102, 126, 234, 0.5);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            padding: 0.75rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        #gameScreen {
+            padding: 0;
+            background: none;
+            min-width: auto;
+        }
+
+        #gameCanvas {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .game-ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .health-bar {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            min-width: 200px;
+        }
+
+        .health-fill {
+            height: 20px;
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .stamina-bar {
+            margin-top: 5px;
+        }
+
+        .stamina-fill {
+            height: 15px;
+            background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .player-name {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .winner-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .winner-overlay.show {
+            display: block;
+        }
+
+        .winner-text {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #fbbf24;
+        }
+
+        .controls-info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .controls-info h3 {
+            margin-bottom: 0.5rem;
+            color: #fbbf24;
+        }
+
+        .control-item {
+            margin-bottom: 0.25rem;
+        }
+
+        .key {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            margin-right: 0.5rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Menu Screen -->
+    <div id="menuScreen" class="container screen active">
+        <h1>⚔️ Arena Fighter</h1>
+        
+        <div class="form-group">
+            <label for="nickname">Nickname</label>
+            <input type="text" id="nickname" maxlength="12" placeholder="Enter your nickname">
+        </div>
+        
+        <button id="createRoomBtn">🏠 Create Room</button>
+        <button id="joinRoomBtn">🔗 Join Room</button>
+        
+        <div class="form-group" id="joinRoomGroup" style="display: none;">
+            <label for="roomCode">Room Code</label>
+            <input type="text" id="roomCode" maxlength="4" placeholder="Enter 4-letter code" style="text-transform: uppercase;">
+            <button id="confirmJoinBtn">Join</button>
+            <button id="cancelJoinBtn">Cancel</button>
+        </div>
+        
+        <div id="menuError" class="error-message" style="display: none;"></div>
+    </div>
+
+    <!-- Waiting Room Screen -->
+    <div id="waitingScreen" class="container screen">
+        <h1>⏳ Waiting Room</h1>
+        
+        <div class="room-code" id="roomCodeDisplay">ROOM</div>
+        
+        <div class="players-list" id="playersList">
+            <!-- Players will be added here dynamically -->
+        </div>
+        
+        <button id="startGameBtn" style="display: none;">🎮 Start Game</button>
+        <button id="leaveRoomBtn">🚪 Leave Room</button>
+        
+        <div id="waitingError" class="error-message" style="display: none;"></div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="screen">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div class="game-ui">
+            <div class="health-bar">
+                <div class="player-name" id="playerName">Player</div>
+                <div class="health-fill" id="playerHealth" style="width: 100%;"></div>
+                <div class="stamina-bar stamina-fill" id="playerStamina" style="width: 100%;"></div>
+            </div>
+        </div>
+        
+        <div class="controls-info">
+            <h3>Controls</h3>
+            <div class="control-item"><span class="key">WASD/Arrows</span> Move</div>
+            <div class="control-item"><span class="key">Space</span> Attack</div>
+            <div class="control-item"><span class="key">Shift</span> Block</div>
+        </div>
+        
+        <div class="winner-overlay" id="winnerOverlay">
+            <div class="winner-text" id="winnerText">Winner!</div>
+            <div>Game restarting...</div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

@@ -24,9 +24,6 @@ const io = socketIo(server, {
   }
 });
 
-// Serve static files (client)
-app.use(express.static(path.join(__dirname, '../client')));
-
 // API routes
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -35,6 +32,9 @@ app.get('/api/health', (req, res) => {
 app.get('/api/rooms', (req, res) => {
   res.json(networkManager.getRoomList());
 });
+
+// Serve static files (client)
+app.use(express.static(path.join(__dirname, '../client')));
 
 // Serve client for all other routes
 app.get('*', (req, res) => {

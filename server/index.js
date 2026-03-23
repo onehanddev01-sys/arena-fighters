@@ -12,14 +12,14 @@ const server = http.createServer(app);
 
 // Configure CORS
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' ? false : true, // Allow all in dev
+  origin: process.env.NODE_ENV === 'production' ? ['https://arena-fighters.onrender.com', 'https://arena-fighters.onrender.com/'] : true, // Allow all in dev
   methods: ['GET', 'POST']
 }));
 
 // Socket.IO setup
 const io = socketIo(server, {
   cors: {
-    origin: process.env.NODE_ENV === 'production' ? false : true,
+    origin: process.env.NODE_ENV === 'production' ? ['https://arena-fighters.onrender.com', 'https://arena-fighters.onrender.com/'] : true,
     methods: ['GET', 'POST']
   }
 });
